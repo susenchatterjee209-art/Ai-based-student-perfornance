@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Predictor</title>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="white" stroke-width="2"/>
+                    <path d="M12 26L20 14L28 26" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="20" cy="20" r="3" fill="white"/>
+                </svg>
+            </div>
+            <h1>Student Performance Predictor</h1>
+            <p class="subtitle">AI-Powered Academic Analytics Dashboard</p>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="main-grid">
+            <!-- Input Form Card -->
+            <section class="card form-card">
+                <div class="card-header">
+                    <h2>📊 Input Student Data</h2>
+                    <p>Enter the student's academic metrics</p>
+                </div>
+                
+                <form id="predictionForm" class="prediction-form">
+                    <div class="form-group">
+                        <label for="study_hours">
+                            <span class="label-icon">📚</span>
+                            Study Hours (per week)
+                        </label>
+                        <input 
+                            type="number" 
+                            id="study_hours" 
+                            name="study_hours" 
+                            min="0" 
+                            max="24" 
+                            step="0.5"
+                            placeholder="e.g., 15"
+                            required
+                        >
+                        <span class="input-hint">Range: 0 - 24 hours</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="attendance">
+                            <span class="label-icon">📅</span>
+                            Attendance (%)
+                        </label>
+                        <input 
+                            type="number" 
+                            id="attendance" 
+                            name="attendance" 
+                            min="0" 
+                            max="100" 
+                            step="1"
+                            placeholder="e.g., 85"
+                            required
+                        >
+                        <span class="input-hint">Range: 0 - 100%</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="previous_score">
+                            <span class="label-icon">📝</span>
+                            Previous Score
+                        </label>
+                        <input 
+                            type="number" 
+                            id="previous_score" 
+                            name="previous_score" 
+                            min="0" 
+                            max="100" 
+                            step="1"
+                            placeholder="e.g., 78"
+                            required
+                        >
+                        <span class="input-hint">Range: 0 - 100</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sleep_hours">
+                            <span class="label-icon">😴</span>
+                            Sleep Hours (per night)
+                        </label>
+                        <input 
+                            type="number" 
+                            id="sleep_hours" 
+                            name="sleep_hours" 
+                            min="0" 
+                            max="24" 
+                            step="0.5"
+                            placeholder="e.g., 7"
+                            required
+                        >
+                        <span class="input-hint">Range: 0 - 24 hours</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="participation">
+                            <span class="label-icon">🙋</span>
+                            Class Participation
+                        </label>
+                        <select id="participation" name="participation" required>
+                            <option value="" disabled selected>Select participation level</option>
+                            <option value="Low">Low (1)</option>
+                            <option value="Medium">Medium (2)</option>
+                            <option value="High">High (3)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-icon">🎯</span>
+                            Predict Performance
+                        </button>
+                        <button type="reset" class="btn btn-secondary">
+                            <span class="btn-icon">🔄</span>
+                            Reset
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Result Card -->
+            <section class="card result-card" id="resultCard">
+                <div class="card-header">
+                    <h2>🎯 Prediction Result</h2>
+                    <p>AI-generated performance forecast</p>
+                </div>
+                
+                <div class="result-content">
+                    <div class="score-display">
+                        <div class="score-label">Predicted Score</div>
+                        <div class="score-value" id="predictedScore">--</div>
+                        <div class="score-unit">out of 100</div>
+                    </div>
+                    
+                    <div class="grade-display">
+                        <div class="grade-label">Grade</div>
+                        <div class="grade-badge" id="gradeBadge">--</div>
+                    </div>
+                </div>
+
+                <!-- Chart Section -->
+                <div class="chart-section">
+                    <h3>📈 Performance Visualization</h3>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Analyzing student data...</p>
+            </div>
+        </div>
+
+        <!-- Error Toast -->
+        <div class="error-toast" id="errorToast">
+            <span class="error-icon">⚠️</span>
+            <span class="error-message" id="errorMessage"></span>
+            <button class="close-btn" onclick="hideError()">&times;</button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🚀 Powered by Machine Learning | RandomForest Regressor</p>
+            <p class="copyright">© 2024 Student Performance Predictor</p>
+        </footer>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
